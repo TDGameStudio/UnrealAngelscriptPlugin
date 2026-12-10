@@ -32,6 +32,7 @@ struct FHeader
 	TOptional<FString> Parent;
 	FString Summary;
 	TArray<FString> Topics;
+	TArray<FString> Expectations;
 	bool bSawVersion = false;
 	bool bSawBegin = false;
 	bool bSawParent = false;
@@ -384,6 +385,10 @@ bool ParseHeader(
 				OutHeader.Topics.Add(Value);
 			}
 		}
+		else if (Directive == TEXT("expect"))
+		{
+			OutHeader.Expectations.Add(Value);
+		}
 		else
 		{
 			OutErrors.Add(MakeParserError(
@@ -479,6 +484,15 @@ FAngelscriptTestCodeBuildResult FAngelscriptTestSourceParser::Parse(
 		Errors.Add(MakeParserError(
 			TEXT("FileBeginForbidden"),
 			TEXT("The file header cannot declare @begin."),
+			FileTag,
+			1,
+			Container.RawOffsets[0]));
+	}
+	if (!FileHeader.Expectations.IsEmpty())
+	{
+		Errors.Add(MakeParserError(
+			TEXT("FileExpectForbidden"),
+			TEXT("The file header cannot declare @expect."),
 			FileTag,
 			1,
 			Container.RawOffsets[0]));
@@ -617,11 +631,50 @@ FAngelscriptTestCodeBuildResult FAngelscriptTestSourceParser::Parse(
 			? Container.RawOffsets[BodyBegin]
 			: 0;
 
+		TArray<FAngelscriptTestExpectation> ParsedExpectations;
+		for (const FString& RawExpect : VersionHeader.Expectations)
+		{
+			FString TargetPart;
+			FString ValuePart;
+			if (!RawExpect.Split(TEXT("="), &TargetPart, &ValuePart))
+			{
+				Errors.Add(MakeParserError(
+					TEXT("InvalidExpectation"),
+					TEXT("@expect must use the form '<Target> = <Value>'."),
+					FileTag,
+					Lines[HeaderLineIndex].Number,
+					Container.RawOffsets[Lines[HeaderLineIndex].Start],
+					VersionHeader.Version));
+				continue;
+			}
+			TargetPart.TrimStartAndEndInline();
+			ValuePart.TrimStartAndEndInline();
+			if (TargetPart.IsEmpty() || ValuePart.IsEmpty())
+			{
+				Errors.Add(MakeParserError(
+					TEXT("InvalidExpectation"),
+					TEXT("@expect target and value must both be non-empty."),
+					FileTag,
+					Lines[HeaderLineIndex].Number,
+					Container.RawOffsets[Lines[HeaderLineIndex].Start],
+					VersionHeader.Version));
+				continue;
+			}
+			FAngelscriptTestExpectation Exp;
+			Exp.Target = MoveTemp(TargetPart);
+			Exp.ExpectedValue = MoveTemp(ValuePart);
+			Exp.bIsProperty = Exp.Target.Contains(TEXT("."));
+			Exp.bExpectOk = Exp.ExpectedValue.Equals(TEXT("ok"), ESearchCase::CaseSensitive);
+			Exp.bExpectThrow = Exp.ExpectedValue.Equals(TEXT("throw"), ESearchCase::CaseSensitive);
+			ParsedExpectations.Add(MoveTemp(Exp));
+		}
+
 		FAngelscriptTestVersionMeta VersionMeta{
 			.Tag = MoveTemp(VersionHeader.Version),
 			.Parent = MoveTemp(VersionHeader.Parent),
 			.Summary = MoveTemp(VersionHeader.Summary),
 			.Topics = MoveTemp(VersionHeader.Topics),
+			.Expectations = MoveTemp(ParsedExpectations),
 		};
 		Builder.AddVersion(MoveTemp(VersionMeta), MoveTemp(BodySource));
 		LineIndex = EndMarkerLineIndex + 1;

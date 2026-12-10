@@ -55,7 +55,7 @@ class TArrayAuthoredCorpusTests(unittest.TestCase):
             self.assertTrue(path.is_file(), f"Missing pure JIT TArray file: {name}")
             parsed = _parse_tarray(path)
             self.assertIn("JIT", parsed.topics, f"{name} must carry @topic JIT")
-            self.assertIn("GameHost", parsed.topics, f"{name} must carry @topic GameHost")
+            self.assertIn("GameTest", parsed.topics, f"{name} must carry @topic GameTest")
             for version in parsed.versions:
                 for forbidden in FORBIDDEN_IN_PURE_JIT:
                     self.assertNotIn(
@@ -67,7 +67,10 @@ class TArrayAuthoredCorpusTests(unittest.TestCase):
     def test_uobject_and_roundtrip_files_exist(self) -> None:
         uobj = _parse_tarray(TARRAY_ROOT / "UObjectAndProperties.as")
         self.assertIn("UObject", uobj.topics)
-        self.assertIn("Positive", uobj.topics)
+        self.assertIn("GameTest", uobj.topics)
+        self.assertNotIn("Positive", uobj.topics)
+        self.assertNotIn("CompileFail", uobj.topics)
+        self.assertNotIn("RuntimeFail", uobj.topics)
         rt = _parse_tarray(TARRAY_ROOT / "RoundTrip.as")
         self.assertIn("RoundTrip", rt.topics)
         self.assertIn("UObject", rt.topics)

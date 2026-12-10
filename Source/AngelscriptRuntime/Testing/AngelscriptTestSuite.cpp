@@ -171,6 +171,27 @@ namespace
 		Suite.Method(
 			"void AssertThrows(const FName& MethodName, const FString& ExpectedSubstring = \"\", const FString& Message = \"\")",
 			&FAngelscriptScriptTestSuiteBinds::AssertThrows);
+		Suite.Method(
+			"void PushContext(const FString& Label)",
+			&FAngelscriptScriptTestSuiteBinds::PushContext);
+		Suite.Method(
+			"void PopContext()",
+			&FAngelscriptScriptTestSuiteBinds::PopContext);
+		Suite.Method(
+			"void BeginLogCapture()",
+			&FAngelscriptScriptTestSuiteBinds::BeginLogCapture);
+		Suite.Method(
+			"void AssertLogContains(const FString& Substring, const FString& Message = \"\")",
+			&FAngelscriptScriptTestSuiteBinds::AssertLogContains);
+		Suite.Method(
+			"void EndLogCapture()",
+			&FAngelscriptScriptTestSuiteBinds::EndLogCapture);
+		Suite.Method(
+			"void TickFrames(int NumFrames = 1, float32 DeltaSeconds = 0.01666667f)",
+			&FAngelscriptScriptTestSuiteBinds::TickFrames);
+		Suite.Method(
+			"void WaitUntil(const FName& PredicateMethodName, int MaxFrames = 60, float32 DeltaSeconds = 0.01666667f, const FString& Message = \"\")",
+			&FAngelscriptScriptTestSuiteBinds::WaitUntil);
 
 	}
 }

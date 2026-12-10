@@ -6,6 +6,17 @@
 #include "Misc/Guid.h"
 #include "Misc/ScopeExit.h"
 #include "UObject/GarbageCollection.h"
+#include "UObject/UnrealType.h"
+#include "UObject/UObjectIterator.h"
+
+#if __has_include("Engine/World.h")
+#include "Engine/Engine.h"
+#include "Engine/World.h"
+#include "GameFramework/Actor.h"
+#define ANGELSCRIPT_RUNNER_HAS_ENGINE_WORLD 1
+#else
+#define ANGELSCRIPT_RUNNER_HAS_ENGINE_WORLD 0
+#endif
 
 #include "StartAngelscriptHeaders.h"
 #include "AngelscriptInclude.h"
@@ -117,6 +128,7 @@ namespace AngelscriptTest::Runner
 		// 1. Prefer explicit Verify_<VersionTag>() or Verify_*() zero-arg top-level drivers.
 		TArray<asIScriptFunction*> VerifyDrivers;
 		TArray<asIScriptFunction*> FallbackZeroArg;
+		TArray<asIScriptFunction*> NamespaceZeroArg;
 		const FString ExactVerify = FString::Printf(TEXT("Verify_%s"), *VersionTag);
 
 		const asUINT FuncCount = Module->GetFunctionCount();
@@ -127,12 +139,17 @@ namespace AngelscriptTest::Runner
 			{
 				continue;
 			}
-			const char* Ns = Fn->GetNamespace();
-			if (Ns != nullptr && *Ns != '\0')
+			const FString FnName = UTF8_TO_TCHAR(Fn->GetName());
+			if (FnName.StartsWith(TEXT("$")) || FnName.Equals(TEXT("StaticClass"), ESearchCase::CaseSensitive))
 			{
 				continue;
 			}
-			const FString FnName = UTF8_TO_TCHAR(Fn->GetName());
+			const char* Ns = Fn->GetNamespace();
+			if (Ns != nullptr && *Ns != '\0')
+			{
+				NamespaceZeroArg.Add(Fn);
+				continue;
+			}
 			if (FnName.Equals(ExactVerify, ESearchCase::IgnoreCase))
 			{
 				OutFunctions.Add(Fn);
@@ -152,9 +169,13 @@ namespace AngelscriptTest::Runner
 		{
 			OutFunctions = MoveTemp(VerifyDrivers);
 		}
-		else
+		else if (!FallbackZeroArg.IsEmpty())
 		{
 			OutFunctions = MoveTemp(FallbackZeroArg);
+		}
+		else
+		{
+			OutFunctions = MoveTemp(NamespaceZeroArg);
 		}
 	}
 
@@ -315,6 +336,10 @@ namespace AngelscriptTest::Runner
 			}
 			else
 			{
+				if (!FPlatformMisc::GetEnvironmentVariable(TEXT("AS_RUN_PER_CASE_DIAG")).IsEmpty())
+				{
+					UE_LOG(LogTemp, Warning, TEXT("[PER_CASE_FAIL] [%s] %s"), *Res.CaseId, *Res.Diagnostic);
+				}
 				++InOutReport.FailedCount;
 			}
 			InOutReport.Results.Add(MoveTemp(Res));
@@ -580,4 +605,293 @@ namespace AngelscriptTest::Runner
 
 		return Report;
 	}
+
+#if ANGELSCRIPT_RUNNER_HAS_ENGINE_WORLD
+	inline bool VerifyObjectPropertyExpectation(
+		UObject* Object,
+		const FString& PropName,
+		const FString& ExpectedValue,
+		FString& OutDiag)
+	{
+		if (Object == nullptr || Object->GetClass() == nullptr)
+		{
+			OutDiag = TEXT("Null object for property expectation");
+			return false;
+		}
+		FProperty* Prop = Object->GetClass()->FindPropertyByName(FName(*PropName));
+		if (Prop == nullptr)
+		{
+			OutDiag = FString::Printf(TEXT("Property '%s' not found on class '%s'"), *PropName, *Object->GetClass()->GetName());
+			return false;
+		}
+
+		const void* ValuePtr = Prop->ContainerPtrToValuePtr<void>(Object);
+		FString ActualStr;
+		bool bMatched = false;
+
+		if (const FBoolProperty* BoolProp = CastField<FBoolProperty>(Prop))
+		{
+			const bool Actual = BoolProp->GetPropertyValue(ValuePtr);
+			ActualStr = Actual ? TEXT("true") : TEXT("false");
+			bMatched = ActualStr.Equals(ExpectedValue, ESearchCase::IgnoreCase)
+				|| (Actual && ExpectedValue == TEXT("1"))
+				|| (!Actual && ExpectedValue == TEXT("0"));
+		}
+		else if (const FNumericProperty* NumProp = CastField<FNumericProperty>(Prop))
+		{
+			if (NumProp->IsFloatingPoint())
+			{
+				const double Actual = NumProp->GetFloatingPointPropertyValue(ValuePtr);
+				ActualStr = FString::SanitizeFloat(Actual);
+				bMatched = FMath::IsNearlyEqual(Actual, FCString::Atod(*ExpectedValue), 1e-4);
+			}
+			else
+			{
+				const int64 Actual = NumProp->GetSignedIntPropertyValue(ValuePtr);
+				ActualStr = FString::Printf(TEXT("%lld"), Actual);
+				bMatched = (Actual == FCString::Atoi64(*ExpectedValue));
+			}
+		}
+		else if (const FStrProperty* StrProp = CastField<FStrProperty>(Prop))
+		{
+			ActualStr = StrProp->GetPropertyValue(ValuePtr);
+			FString Unquoted = ExpectedValue;
+			if (Unquoted.Len() >= 2 && Unquoted.StartsWith(TEXT("\"")) && Unquoted.EndsWith(TEXT("\"")))
+			{
+				Unquoted = Unquoted.Mid(1, Unquoted.Len() - 2);
+			}
+			bMatched = ActualStr.Equals(Unquoted, ESearchCase::CaseSensitive);
+		}
+		else if (const FNameProperty* NameProp = CastField<FNameProperty>(Prop))
+		{
+			ActualStr = NameProp->GetPropertyValue(ValuePtr).ToString();
+			FString Unquoted = ExpectedValue;
+			if (Unquoted.Len() >= 2 && Unquoted.StartsWith(TEXT("\"")) && Unquoted.EndsWith(TEXT("\"")))
+			{
+				Unquoted = Unquoted.Mid(1, Unquoted.Len() - 2);
+			}
+			bMatched = ActualStr.Equals(Unquoted, ESearchCase::IgnoreCase);
+		}
+		else
+		{
+			Prop->ExportTextItem_Direct(ActualStr, ValuePtr, nullptr, Object, PPF_None);
+			bMatched = ActualStr.Equals(ExpectedValue, ESearchCase::CaseSensitive);
+		}
+
+		if (!bMatched)
+		{
+			OutDiag = FString::Printf(TEXT("@expect %s.%s mismatch: expected '%s', actual '%s'"),
+				*Object->GetClass()->GetName(), *PropName, *ExpectedValue, *ActualStr);
+		}
+		return bMatched;
+	}
+
+	inline FSuiteRunReport RunActorBeginPlayBatch(
+		const FAngelscriptTestCaseQuery& Query,
+		const FHostConfig& Host = FHostConfig{})
+	{
+		FSuiteRunReport Report;
+		if (!EnsureCatalogActivated(Report.BatchDiagnostic))
+		{
+			return Report;
+		}
+
+		TArray<FAngelscriptTestSourceCase> Cases;
+		const FAngelscriptTestStatus QueryStatus = FAngelscriptTestCode::GetInstance().QueryCases(Query, Cases);
+		if (!QueryStatus.IsSuccess())
+		{
+			Report.BatchDiagnostic = TEXT("QueryCases failed.");
+			return Report;
+		}
+		Report.bQuerySucceeded = true;
+		Report.bBatchCompiled = true;
+		if (Cases.IsEmpty())
+		{
+			return Report;
+		}
+
+		Report.Results.Reserve(Cases.Num());
+		for (int32 Idx = 0; Idx < Cases.Num(); ++Idx)
+		{
+			FCaseRunResult Res;
+			Res.FileTag = Cases[Idx].GetFileMeta().Tag;
+			Res.VersionTag = Cases[Idx].GetVersionMeta().Tag;
+			Res.CaseId = FString::Printf(TEXT("%s::%s"), *Res.FileTag, *Res.VersionTag);
+
+			const FAngelscriptTestSource Source = Cases[Idx].GetSource();
+			const TConstArrayView<uint8> Bytes = Source.GetBytes();
+
+			FAngelscriptEngineStartupRequest Request;
+			Request.bHostModulesReady = Host.bHostModulesReady;
+			Request.bEngineInitialized = Host.bEngineInitialized;
+			Request.ScriptPackageName = MakeUniquePackageName(Host.PackagePrefix + TEXT("_ActorBP"));
+			Request.bEnableModuleCache = false;
+
+			FAngelscriptInMemorySource MemSource;
+			MemSource.VirtualPath = MakeVirtualPathForCase(Idx, Cases[Idx]);
+			MemSource.SourceBytes.Append(Bytes.GetData(), Bytes.Num());
+			Request.InMemorySources.Add(MoveTemp(MemSource));
+
+			FAngelscriptEngine Runtime;
+			Runtime.Start(Request);
+			UWorld* TestWorld = nullptr;
+			ON_SCOPE_EXIT
+			{
+				if (TestWorld != nullptr)
+				{
+					TestWorld->DestroyWorld(false);
+					TestWorld = nullptr;
+				}
+				Runtime.Stop();
+				if (Host.bEngineInitialized)
+				{
+					CollectGarbage(RF_NoFlags, true);
+				}
+			};
+
+			if (!Runtime.IsReady())
+			{
+				Res.bPassed = false;
+				Res.Diagnostic = Runtime.GetDiagnostic();
+				++Report.FailedCount;
+				Report.Results.Add(MoveTemp(Res));
+				continue;
+			}
+
+			FAngelscriptEngineScope Scope(Runtime);
+			UWorld::InitializationValues IVS;
+			IVS.InitializeScenes(false);
+			IVS.AllowAudioPlayback(false);
+			IVS.RequiresHitProxies(false);
+			IVS.CreatePhysicsScene(false);
+			IVS.CreateNavigation(false);
+			IVS.CreateAISystem(false);
+			IVS.ShouldSimulatePhysics(false);
+			IVS.EnableTraceCollision(true);
+			TestWorld = UWorld::CreateWorld(
+				EWorldType::Game,
+				false,
+				FName(*FString::Printf(TEXT("ASActorBP_%d"), Idx)),
+				GetTransientPackage(),
+				false,
+				ERHIFeatureLevel::Num,
+				&IVS);
+			if (TestWorld == nullptr)
+			{
+				Res.bPassed = false;
+				Res.Diagnostic = TEXT("Failed to create test UWorld");
+				++Report.FailedCount;
+				Report.Results.Add(MoveTemp(Res));
+				continue;
+			}
+			const bool bCreatedWorldContext = (GEngine != nullptr);
+			if (bCreatedWorldContext)
+			{
+				FWorldContext& WorldCtx = GEngine->CreateNewWorldContext(EWorldType::Game);
+				WorldCtx.SetCurrentWorld(TestWorld);
+			}
+			ON_SCOPE_EXIT
+			{
+				if (bCreatedWorldContext && GEngine != nullptr)
+				{
+					GEngine->DestroyWorldContext(TestWorld);
+				}
+			};
+			TestWorld->InitializeActorsForPlay(FURL());
+			TestWorld->BeginPlay();
+
+			UPackage* ScriptPkg = FindPackage(nullptr, *Request.ScriptPackageName);
+			TArray<UClass*> ActorClasses;
+			if (ScriptPkg != nullptr)
+			{
+				ForEachObjectWithPackage(ScriptPkg, [&ActorClasses](UObject* Obj)
+				{
+					if (UClass* Cls = Cast<UClass>(Obj))
+					{
+						if (Cls->IsChildOf(AActor::StaticClass()) && !Cls->HasAnyClassFlags(CLASS_Abstract))
+						{
+							ActorClasses.Add(Cls);
+						}
+					}
+					return true;
+				}, EGetObjectsFlags::None);
+			}
+
+			bool bAllOk = !ActorClasses.IsEmpty();
+			if (!bAllOk)
+			{
+				Res.Diagnostic = TEXT("No concrete script AActor subclass found in case module");
+			}
+
+			TMap<FString, AActor*> SpawnedByName;
+			for (UClass* ActorCls : ActorClasses)
+			{
+				FActorSpawnParameters SpawnParams;
+				SpawnParams.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+				AActor* Spawned = TestWorld->SpawnActor<AActor>(ActorCls, FVector::ZeroVector, FRotator::ZeroRotator, SpawnParams);
+				if (Spawned == nullptr)
+				{
+					bAllOk = false;
+					Res.Diagnostic = FString::Printf(TEXT("SpawnActor returned null for %s"), *ActorCls->GetName());
+					break;
+				}
+				if (!Spawned->HasActorBegunPlay())
+				{
+					Spawned->DispatchBeginPlay();
+				}
+				++Res.ExecutedFunctions;
+				SpawnedByName.Add(ActorCls->GetName(), Spawned);
+				SpawnedByName.Add(TEXT("A") + ActorCls->GetName(), Spawned);
+			}
+
+			if (bAllOk)
+			{
+				for (const FAngelscriptTestExpectation& Exp : Cases[Idx].GetVersionMeta().Expectations)
+				{
+					if (!Exp.bIsProperty)
+					{
+						continue;
+					}
+					FString ClassPart;
+					FString PropPart;
+					if (!Exp.Target.Split(TEXT("."), &ClassPart, &PropPart))
+					{
+						bAllOk = false;
+						Res.Diagnostic = FString::Printf(TEXT("Invalid property @expect target '%s'"), *Exp.Target);
+						break;
+					}
+					AActor** FoundActor = SpawnedByName.Find(ClassPart);
+					if (FoundActor == nullptr && ClassPart.StartsWith(TEXT("A")))
+					{
+						FoundActor = SpawnedByName.Find(ClassPart.Mid(1));
+					}
+					if (FoundActor == nullptr || *FoundActor == nullptr)
+					{
+						bAllOk = false;
+						Res.Diagnostic = FString::Printf(TEXT("@expect class '%s' was not spawned in case"), *ClassPart);
+						break;
+					}
+					if (!VerifyObjectPropertyExpectation(*FoundActor, PropPart, Exp.ExpectedValue, Res.Diagnostic))
+					{
+						bAllOk = false;
+						break;
+					}
+				}
+			}
+
+			Res.bPassed = bAllOk;
+			if (Res.bPassed)
+			{
+				++Report.PassedCount;
+			}
+			else
+			{
+				++Report.FailedCount;
+			}
+			Report.Results.Add(MoveTemp(Res));
+		}
+
+		return Report;
+	}
+#endif // ANGELSCRIPT_RUNNER_HAS_ENGINE_WORLD
 }

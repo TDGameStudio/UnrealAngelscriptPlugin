@@ -83,6 +83,29 @@ struct FAngelscriptScriptTestSuiteBinds
 		const FName& MethodName,
 		const FString& ExpectedSubstring,
 		const FString& Message);
+	static void PushContext(
+		UAngelscriptTestSuite* Suite,
+		const FString& Label);
+	static void PopContext(
+		UAngelscriptTestSuite* Suite);
+	static void BeginLogCapture(
+		UAngelscriptTestSuite* Suite);
+	static void AssertLogContains(
+		UAngelscriptTestSuite* Suite,
+		const FString& Substring,
+		const FString& Message);
+	static void EndLogCapture(
+		UAngelscriptTestSuite* Suite);
+	static void TickFrames(
+		UAngelscriptTestSuite* Suite,
+		int32 NumFrames,
+		float DeltaSeconds);
+	static void WaitUntil(
+		UAngelscriptTestSuite* Suite,
+		const FName& PredicateMethodName,
+		int32 MaxFrames,
+		float DeltaSeconds,
+		const FString& Message);
 
 private:
 	template <typename T>

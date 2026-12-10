@@ -1,6 +1,6 @@
 /**
  * @summary AngelscriptTestFlags and BeforeAll/AfterAll section session isolation.
- * @topic TestSuite, GameHost
+ * @topic TestSuite, GameTest
  */
 
 UCLASS(meta=(AngelscriptTestFlags="ClientContext;ProductFilter"))

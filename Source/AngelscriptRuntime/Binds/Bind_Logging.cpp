@@ -77,6 +77,9 @@ AS_FORCE_LINK const FAngelscriptBind Bind_Logging(
 			"bool __LogIsActive(const FName& Category, int32 Verbosity) no_discard",
 			&AngelscriptLogIsActive);
 
+		Binds.BindGlobalFunctionForTarget("void Log(const FString& Text)", &FAngelscriptLoggingBinds::Log);
+		Binds.BindGlobalFunctionForTarget("void Warning(const FString& Text)", &FAngelscriptLoggingBinds::Warning);
+		Binds.BindGlobalFunctionForTarget("void Error(const FString& Text)", &FAngelscriptLoggingBinds::Error);
 		Binds.BindGlobalFunctionForTarget("void Throw(const FString& Text)", &FAngelscriptLoggingBinds::Throw);
 		Binds.BindGlobalFunctionForTarget("void ThrowIf(bool Condition, const FString& Text)", &FAngelscriptLoggingBinds::ThrowIf);
 	});

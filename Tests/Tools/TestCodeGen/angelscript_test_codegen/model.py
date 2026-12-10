@@ -73,6 +73,15 @@ class ParsedAnnotations:
 
 
 @dataclass(frozen=True)
+class ParsedExpectation:
+    target: str
+    expected_value: str
+    is_property: bool = False
+    expect_ok: bool = False
+    expect_throw: bool = False
+
+
+@dataclass(frozen=True)
 class ParsedVersion:
     tag: str
     parent: str | None
@@ -86,6 +95,7 @@ class ParsedVersion:
     annotations: ParsedAnnotations = ParsedAnnotations()
     origin_spans: tuple[OriginSpan, ...] = ()
     authored_end: int = 0
+    expectations: tuple[ParsedExpectation, ...] = ()
 
 
 @dataclass(frozen=True)

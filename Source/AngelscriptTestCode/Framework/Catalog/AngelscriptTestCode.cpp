@@ -683,6 +683,240 @@ FAngelscriptTestStatus FAngelscriptTestCode::QueryCases(
 	return FAngelscriptTestStatus::Success();
 }
 
+namespace
+{
+	enum class ETopicExprOp : uint8
+	{
+		Topic,
+		Not,
+		And,
+		Or,
+	};
+
+	struct FTopicExprNode
+	{
+		ETopicExprOp Op = ETopicExprOp::Topic;
+		FString TopicName;
+		int32 Left = INDEX_NONE;
+		int32 Right = INDEX_NONE;
+	};
+
+	struct FTopicExprParser
+	{
+		FStringView Source;
+		int32 Pos = 0;
+		TArray<FTopicExprNode> Nodes;
+		FString Error;
+
+		void SkipWhitespace()
+		{
+			while (Pos < Source.Len() && FChar::IsWhitespace(Source[Pos]))
+			{
+				++Pos;
+			}
+		}
+
+		bool Consume(FStringView Token)
+		{
+			SkipWhitespace();
+			if (Pos + Token.Len() <= Source.Len()
+				&& Source.Mid(Pos, Token.Len()).Equals(Token, ESearchCase::CaseSensitive))
+			{
+				Pos += Token.Len();
+				return true;
+			}
+			return false;
+		}
+
+		int32 ParseOr()
+		{
+			int32 Left = ParseAnd();
+			if (Left == INDEX_NONE)
+			{
+				return INDEX_NONE;
+			}
+			while (Consume(TEXT("||")))
+			{
+				const int32 Right = ParseAnd();
+				if (Right == INDEX_NONE)
+				{
+					return INDEX_NONE;
+				}
+				const int32 Idx = Nodes.Add({ ETopicExprOp::Or, FString(), Left, Right });
+				Left = Idx;
+			}
+			return Left;
+		}
+
+		int32 ParseAnd()
+		{
+			int32 Left = ParseUnary();
+			if (Left == INDEX_NONE)
+			{
+				return INDEX_NONE;
+			}
+			while (Consume(TEXT("&&")))
+			{
+				const int32 Right = ParseUnary();
+				if (Right == INDEX_NONE)
+				{
+					return INDEX_NONE;
+				}
+				const int32 Idx = Nodes.Add({ ETopicExprOp::And, FString(), Left, Right });
+				Left = Idx;
+			}
+			return Left;
+		}
+
+		int32 ParseUnary()
+		{
+			if (Consume(TEXT("!")))
+			{
+				const int32 Operand = ParseUnary();
+				if (Operand == INDEX_NONE)
+				{
+					return INDEX_NONE;
+				}
+				return Nodes.Add({ ETopicExprOp::Not, FString(), Operand, INDEX_NONE });
+			}
+			if (Consume(TEXT("(")))
+			{
+				const int32 Inner = ParseOr();
+				if (Inner == INDEX_NONE)
+				{
+					return INDEX_NONE;
+				}
+				if (!Consume(TEXT(")")))
+				{
+					Error = FString::Printf(TEXT("Expected ')' at position %d in topic expression."), Pos);
+					return INDEX_NONE;
+				}
+				return Inner;
+			}
+
+			SkipWhitespace();
+			const int32 Start = Pos;
+			while (Pos < Source.Len())
+			{
+				const TCHAR Ch = Source[Pos];
+				if (FChar::IsAlnum(Ch) || Ch == TEXT('_') || Ch == TEXT('-') || Ch == TEXT('.') || Ch == TEXT('/'))
+				{
+					++Pos;
+				}
+				else
+				{
+					break;
+				}
+			}
+			if (Pos == Start)
+			{
+				Error = FString::Printf(TEXT("Expected topic identifier at position %d in topic expression."), Pos);
+				return INDEX_NONE;
+			}
+			return Nodes.Add({ ETopicExprOp::Topic, FString(Source.Mid(Start, Pos - Start)), INDEX_NONE, INDEX_NONE });
+		}
+
+		bool Evaluate(int32 NodeIdx, const FAngelscriptTestSourceCase& Case) const
+		{
+			const FTopicExprNode& Node = Nodes[NodeIdx];
+			switch (Node.Op)
+			{
+			case ETopicExprOp::Topic:
+			{
+				for (const FString& T : Case.GetFileMeta().Topics)
+				{
+					if (T.Equals(Node.TopicName, ESearchCase::IgnoreCase))
+					{
+						return true;
+					}
+				}
+				for (const FString& T : Case.GetVersionMeta().Topics)
+				{
+					if (T.Equals(Node.TopicName, ESearchCase::IgnoreCase))
+					{
+						return true;
+					}
+				}
+				return false;
+			}
+			case ETopicExprOp::Not:
+				return !Evaluate(Node.Left, Case);
+			case ETopicExprOp::And:
+				return Evaluate(Node.Left, Case) && Evaluate(Node.Right, Case);
+			case ETopicExprOp::Or:
+				return Evaluate(Node.Left, Case) || Evaluate(Node.Right, Case);
+			}
+			return false;
+		}
+	};
+}
+
+FAngelscriptTestStatus FAngelscriptTestCode::QueryCasesByExpression(
+	FStringView Expression,
+	TArray<FAngelscriptTestSourceCase>& OutCases,
+	FStringView FileTagPrefix) const
+{
+	if (!Data->bActivated)
+	{
+		return FAngelscriptTestStatus::Failure(MakeCodeError(
+			TEXT("NotActivated"),
+			TEXT("The code database has not completed activation.")));
+	}
+	if (!Data->RegistrationErrors.IsEmpty())
+	{
+		return FAngelscriptTestStatus::Failure(Data->RegistrationErrors);
+	}
+
+	FTopicExprParser Parser{ Expression };
+	const int32 RootIdx = Parser.ParseOr();
+	if (RootIdx == INDEX_NONE)
+	{
+		return FAngelscriptTestStatus::Failure(MakeCodeError(
+			TEXT("InvalidTopicExpression"),
+			Parser.Error.IsEmpty() ? TEXT("Malformed topic expression.") : Parser.Error));
+	}
+	Parser.SkipWhitespace();
+	if (Parser.Pos < Parser.Source.Len())
+	{
+		return FAngelscriptTestStatus::Failure(MakeCodeError(
+			TEXT("InvalidTopicExpression"),
+			FString::Printf(TEXT("Unexpected trailing token at position %d in topic expression."), Parser.Pos)));
+	}
+
+	TArray<FAngelscriptTestSourceCase> Matches;
+	for (const TPair<FString, FData::FFileEntry>& FileEntry : Data->FilesByTag)
+	{
+		if (!FileTagPrefix.IsEmpty()
+			&& !FileEntry.Key.StartsWith(FileTagPrefix, ESearchCase::IgnoreCase))
+		{
+			continue;
+		}
+		for (const TPair<FString, FAngelscriptTestSourceCase>& CaseEntry : FileEntry.Value.CasesByVersion)
+		{
+			if (Parser.Evaluate(RootIdx, CaseEntry.Value))
+			{
+				Matches.Add(CaseEntry.Value);
+			}
+		}
+	}
+
+	Matches.Sort([](const FAngelscriptTestSourceCase& Left, const FAngelscriptTestSourceCase& Right)
+	{
+		const int32 FileCmp = Left.GetFileMeta().Tag.Compare(
+			Right.GetFileMeta().Tag,
+			ESearchCase::CaseSensitive);
+		if (FileCmp != 0)
+		{
+			return FileCmp < 0;
+		}
+		return Left.GetVersionMeta().Tag.Compare(
+			Right.GetVersionMeta().Tag,
+			ESearchCase::CaseSensitive) < 0;
+	});
+	OutCases = MoveTemp(Matches);
+	return FAngelscriptTestStatus::Success();
+}
+
 FAngelscriptTestStatus FAngelscriptTestCode::GetReloadChain(
 	FStringView FileTag,
 	FStringView LeafVersionTag,

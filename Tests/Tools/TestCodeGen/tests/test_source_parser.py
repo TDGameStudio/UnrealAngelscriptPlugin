@@ -335,21 +335,47 @@ class SourceParserTests(unittest.TestCase):
         content = (
             b"/**\n"
             b" * @summary Comma-separated topic list.\n"
-            b" * @topic Containers, TArray, GameHost, Positive, JIT\n"
+            b" * @topic Containers, TArray, GameTest, JIT\n"
             b" */\n"
             b"\n"
             b"/**\n"
             b" * @begin TopicCase\n"
             b" * @summary Case with comma-separated topics.\n"
-            b" * @topic Containers, TArray, GameHost, Positive, JIT\n"
+            b" * @topic Containers, TArray, GameTest, JIT\n"
             b" */\n"
             b"int TopicCase() { return 3; }\n"
             b"/** @end */\n"
         )
         parsed = parse_source_file(make_source("Containers/CommaTopics.as", content))
-        expected = ("Containers", "TArray", "GameHost", "Positive", "JIT")
+        expected = ("Containers", "TArray", "GameTest", "JIT")
         self.assertEqual(expected, parsed.topics)
         self.assertEqual(expected, parsed.versions[0].topics)
+
+    def test_expect_metadata_parses_function_property_ok_and_throw(self) -> None:
+        content = (
+            b"/**\n"
+            b" * @summary Expect metadata test.\n"
+            b" * @topic Language, CoreTest\n"
+            b" */\n"
+            b"\n"
+            b"/**\n"
+            b" * @begin ExpectCase\n"
+            b" * @summary Case with @expect directives.\n"
+            b" * @expect Compute = 42\n"
+            b" * @expect AMyActor.Health = 100\n"
+            b" * @expect RunSmoke = ok\n"
+            b" * @expect DivZero = throw\n"
+            b" */\n"
+            b"int Compute() { return 42; }\n"
+            b"/** @end */\n"
+        )
+        parsed = parse_source_file(make_source("Language/ExpectTest.as", content))
+        exps = parsed.versions[0].expectations
+        self.assertEqual(len(exps), 4)
+        self.assertEqual((exps[0].target, exps[0].expected_value, exps[0].is_property, exps[0].expect_ok, exps[0].expect_throw), ("Compute", "42", False, False, False))
+        self.assertEqual((exps[1].target, exps[1].expected_value, exps[1].is_property, exps[1].expect_ok, exps[1].expect_throw), ("AMyActor.Health", "100", True, False, False))
+        self.assertEqual((exps[2].target, exps[2].expected_value, exps[2].is_property, exps[2].expect_ok, exps[2].expect_throw), ("RunSmoke", "ok", False, True, False))
+        self.assertEqual((exps[3].target, exps[3].expected_value, exps[3].is_property, exps[3].expect_ok, exps[3].expect_throw), ("DivZero", "throw", False, False, True))
 
     def test_discovery_identity_remains_path_owned(self) -> None:
         with tempfile.TemporaryDirectory() as directory:

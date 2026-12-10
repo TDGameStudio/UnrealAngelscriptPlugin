@@ -36,6 +36,7 @@ ALLOWED_HEADER_TAGS: frozenset[str] = frozenset(
         "@begin",
         "@parent",
         "@end",
+        "@expect",
     }
 )
 
@@ -263,7 +264,7 @@ class AuthoredHygieneSelfTests(unittest.TestCase):
         source = (
             "/**\n"
             " * @summary Clean organized container fixture.\n"
-            " * @topic Containers, TArray, GameHost, Positive, JIT\n"
+            " * @topic Containers, TArray, GameTest, JIT\n"
             " */\n"
             "\n"
             "/**\n"

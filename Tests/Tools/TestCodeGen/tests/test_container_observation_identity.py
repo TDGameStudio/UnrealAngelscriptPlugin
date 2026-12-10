@@ -94,7 +94,7 @@ class ContainerObservationIdentityTests(unittest.TestCase):
             if relative.startswith("Containers/Composition/"):
                 continue
             parsed = parse_author(relative)
-            if "GameHost" in parsed.topics or "EditorHost" in parsed.topics:
+            if "GameTest" in parsed.topics or "EditorTest" in parsed.topics:
                 continue
             stem = path.stem
             with self.subTest(relative=relative):

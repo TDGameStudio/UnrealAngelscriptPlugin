@@ -14,10 +14,12 @@
 #include "Engine/World.h"
 #include "GameFramework/Actor.h"
 #include "GameFramework/PlayerController.h"
+#include "HAL/CriticalSection.h"
 #include "Logging/StructuredLog.h"
 #include "Misc/FeedbackContext.h"
 #include "Misc/OutputDevice.h"
 #include "Misc/OutputDeviceRedirector.h"
+#include "Misc/ScopeLock.h"
 #include "Misc/StringBuilder.h"
 #include "Testing/LatentAutomationCommandClientExecutor.h"
 #include "UObject/Class.h"
@@ -394,6 +396,101 @@ namespace
 	};
 
 }
+
+class FAngelscriptScriptTestLogCaptureDevice final
+	: public FOutputDevice
+{
+public:
+	~FAngelscriptScriptTestLogCaptureDevice() override
+	{
+		Detach();
+	}
+
+	void AttachAndReset()
+	{
+		{
+			FScopeLock Lock(&Mutex);
+			CapturedLines.Reset();
+		}
+
+		if (!bAttached && GLog != nullptr)
+		{
+			GLog->AddOutputDevice(this);
+			bAttached = true;
+		}
+	}
+
+	void Detach()
+	{
+		if (bAttached)
+		{
+			if (GLog != nullptr)
+			{
+				GLog->RemoveOutputDevice(this);
+			}
+			bAttached = false;
+		}
+	}
+
+	bool ContainsSubstring(
+		const FString& Substring,
+		int32* OutCapturedCount) const
+	{
+		FScopeLock Lock(&Mutex);
+		if (OutCapturedCount != nullptr)
+		{
+			*OutCapturedCount = CapturedLines.Num();
+		}
+
+		for (const FString& Line : CapturedLines)
+		{
+			if (Line.Contains(Substring, ESearchCase::IgnoreCase))
+			{
+				return true;
+			}
+		}
+		return false;
+	}
+
+	bool CanBeUsedOnAnyThread() const override
+	{
+		return true;
+	}
+
+	bool CanBeUsedOnMultipleThreads() const override
+	{
+		return true;
+	}
+
+	void Serialize(
+		const TCHAR* Message,
+		ELogVerbosity::Type Verbosity,
+		const FName& Category) override
+	{
+		if (Message == nullptr)
+		{
+			return;
+		}
+
+		FScopeLock Lock(&Mutex);
+		CapturedLines.Emplace(FString::Printf(
+			TEXT("%s: %s"),
+			*Category.ToString(),
+			Message));
+	}
+
+	void SerializeRecord(const UE::FLogRecord& Record) override
+	{
+		TStringBuilder<256> Message;
+		Record.FormatMessageTo(Message);
+		Serialize(*Message, Record.GetVerbosity(), Record.GetCategory());
+	}
+
+private:
+	mutable FCriticalSection Mutex;
+	TArray<FString> CapturedLines;
+	bool bAttached = false;
+};
 
 FAngelscriptScriptTestCallbackScope::
 	FAngelscriptScriptTestCallbackScope(
@@ -1047,6 +1144,12 @@ void FAngelscriptScriptTestExecutionContext::Fail(
 	bool bThrowControlledException)
 {
 	bFailed = true;
+	const FString EffectiveMessage = ContextStack.IsEmpty()
+		? Message
+		: FString::Printf(
+			TEXT("[%s] %s"),
+			*FString::Join(ContextStack, TEXT(" > ")),
+			*Message);
 	if (AutomationTest != nullptr)
 	{
 		FString SourceFile = Descriptor.SourceFile;
@@ -1074,11 +1177,11 @@ void FAngelscriptScriptTestExecutionContext::Fail(
 			TEXT("%s:%d: %s"),
 			*SourceFile,
 			SourceLine,
-			*Message));
+			*EffectiveMessage));
 	}
 	else
 	{
-		UE_LOG(Angelscript, Error, TEXT("%s"), *Message);
+		UE_LOG(Angelscript, Error, TEXT("%s"), *EffectiveMessage);
 	}
 
 	if (bThrowControlledException
@@ -1086,6 +1189,80 @@ void FAngelscriptScriptTestExecutionContext::Fail(
 	{
 		FAngelscriptEngine::Throw(ControlledAssertionException);
 	}
+}
+
+void FAngelscriptScriptTestExecutionContext::PushContext(
+	const FString& Label)
+{
+	ContextStack.Add(Label);
+}
+
+void FAngelscriptScriptTestExecutionContext::PopContext()
+{
+	if (!ContextStack.IsEmpty())
+	{
+		ContextStack.Pop(EAllowShrinking::No);
+	}
+}
+
+int32 FAngelscriptScriptTestExecutionContext::GetContextDepth() const
+{
+	return ContextStack.Num();
+}
+
+void FAngelscriptScriptTestExecutionContext::TrimContextToDepth(
+	int32 TargetDepth)
+{
+	if (TargetDepth < 0)
+	{
+		TargetDepth = 0;
+	}
+	if (ContextStack.Num() > TargetDepth)
+	{
+		ContextStack.SetNum(TargetDepth, EAllowShrinking::No);
+	}
+}
+
+void FAngelscriptScriptTestExecutionContext::ClearContext()
+{
+	ContextStack.Reset();
+}
+
+void FAngelscriptScriptTestExecutionContext::BeginLogCapture()
+{
+	if (!LogCaptureDevice.IsValid())
+	{
+		LogCaptureDevice = MakeUnique<FAngelscriptScriptTestLogCaptureDevice>();
+	}
+	LogCaptureDevice->AttachAndReset();
+}
+
+void FAngelscriptScriptTestExecutionContext::EndLogCapture()
+{
+	if (LogCaptureDevice.IsValid())
+	{
+		LogCaptureDevice->Detach();
+	}
+}
+
+bool FAngelscriptScriptTestExecutionContext::IsLogCaptureInitialized() const
+{
+	return LogCaptureDevice.IsValid();
+}
+
+bool FAngelscriptScriptTestExecutionContext::HasCapturedLogContaining(
+	const FString& Substring,
+	int32* OutCapturedCount) const
+{
+	if (!LogCaptureDevice.IsValid())
+	{
+		if (OutCapturedCount != nullptr)
+		{
+			*OutCapturedCount = 0;
+		}
+		return false;
+	}
+	return LogCaptureDevice->ContainsSubstring(Substring, OutCapturedCount);
 }
 
 void FAngelscriptScriptTestExecutionContext::ExpectError(
@@ -1415,6 +1592,8 @@ void FAngelscriptScriptTestExecutionContext::RunAfterEach()
 		return;
 	}
 	bAfterEachRan = true;
+	ClearContext();
+	EndLogCapture();
 	Phase = EAngelscriptScriptTestPhase::AfterEach;
 	Trace.Add(TEXT("AfterEach"));
 	InvokeReflected(GET_FUNCTION_NAME_CHECKED(
@@ -1880,6 +2059,9 @@ void FAngelscriptScriptTestExecutionContext::Cleanup()
 		return;
 	}
 	bCleanupRan = true;
+	ClearContext();
+	EndLogCapture();
+	LogCaptureDevice.Reset();
 	Phase = EAngelscriptScriptTestPhase::Cleanup;
 	for (FAngelscriptScriptTestCommand& Command : MainCommands)
 	{
@@ -2263,4 +2445,12 @@ bool FAngelscriptScriptTestRunner::IsControlledException(
 		&& FCStringAnsi::Strcmp(
 			Exception,
 			ControlledAssertionException) == 0;
+}
+
+void FAngelscriptScriptTestRunner::ThrowControlledException()
+{
+	if (asGetActiveContext() != nullptr)
+	{
+		FAngelscriptEngine::Throw(ControlledAssertionException);
+	}
 }

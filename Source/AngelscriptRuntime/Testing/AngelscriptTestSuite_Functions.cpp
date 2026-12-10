@@ -4,6 +4,7 @@
 #include "as_context.h"
 #include "ClassGenerator/ASClass.h"
 #include "Core/AngelscriptEngine.h"
+#include "Engine/World.h"
 #include "Misc/Paths.h"
 #include "Testing/AngelscriptScriptTestRunner.h"
 #include "Testing/AngelscriptTestSuite.h"
@@ -390,7 +391,9 @@ void FAngelscriptScriptTestSuiteBinds::AssertThrows(
 		return;
 	}
 	ChildContext->SetObject(Suite);
+	const int32 SavedContextDepth = Context->GetContextDepth();
 	const int ExecResult = ChildContext->Execute();
+	Context->TrimContextToDepth(SavedContextDepth);
 	if (ExecResult != asEXECUTION_EXCEPTION)
 	{
 		Context->Fail(FString::Printf(
@@ -415,4 +418,250 @@ void FAngelscriptScriptTestSuiteBinds::AssertThrows(
 				*Message));
 		}
 	}
+}
+
+void FAngelscriptScriptTestSuiteBinds::PushContext(
+	UAngelscriptTestSuite* Suite,
+	const FString& Label)
+{
+	if (TSharedPtr<FAngelscriptScriptTestExecutionContext> Context =
+		RequireContext(Suite))
+	{
+		Context->PushContext(Label);
+	}
+}
+
+void FAngelscriptScriptTestSuiteBinds::PopContext(
+	UAngelscriptTestSuite* Suite)
+{
+	if (TSharedPtr<FAngelscriptScriptTestExecutionContext> Context =
+		RequireContext(Suite))
+	{
+		Context->PopContext();
+	}
+}
+
+void FAngelscriptScriptTestSuiteBinds::BeginLogCapture(
+	UAngelscriptTestSuite* Suite)
+{
+	if (TSharedPtr<FAngelscriptScriptTestExecutionContext> Context =
+		RequireContext(Suite))
+	{
+		Context->BeginLogCapture();
+	}
+}
+
+void FAngelscriptScriptTestSuiteBinds::AssertLogContains(
+	UAngelscriptTestSuite* Suite,
+	const FString& Substring,
+	const FString& Message)
+{
+	TSharedPtr<FAngelscriptScriptTestExecutionContext> Context =
+		RequireContext(Suite);
+	if (!Context.IsValid())
+	{
+		return;
+	}
+
+	if (Substring.IsEmpty())
+	{
+		Context->Fail(FString::Printf(
+			TEXT("Assertion failed (AssertLogContains). Expected substring must be non-empty.%s%s"),
+			Message.IsEmpty() ? TEXT("") : TEXT(" "),
+			*Message));
+		return;
+	}
+
+	if (!Context->IsLogCaptureInitialized())
+	{
+		Context->Fail(FString::Printf(
+			TEXT("Assertion failed (AssertLogContains). Log capture is not active; call BeginLogCapture() first.%s%s"),
+			Message.IsEmpty() ? TEXT("") : TEXT(" "),
+			*Message));
+		return;
+	}
+
+	int32 CapturedCount = 0;
+	if (!Context->HasCapturedLogContaining(Substring, &CapturedCount))
+	{
+		Context->Fail(FString::Printf(
+			TEXT("Assertion failed (AssertLogContains). Expected captured log containing `%s` (%d line(s) captured).%s%s"),
+			*Substring,
+			CapturedCount,
+			Message.IsEmpty() ? TEXT("") : TEXT(" "),
+			*Message));
+	}
+}
+
+void FAngelscriptScriptTestSuiteBinds::EndLogCapture(
+	UAngelscriptTestSuite* Suite)
+{
+	if (TSharedPtr<FAngelscriptScriptTestExecutionContext> Context =
+		RequireContext(Suite))
+	{
+		Context->EndLogCapture();
+	}
+}
+
+void FAngelscriptScriptTestSuiteBinds::TickFrames(
+	UAngelscriptTestSuite* Suite,
+	int32 NumFrames,
+	float DeltaSeconds)
+{
+	TSharedPtr<FAngelscriptScriptTestExecutionContext> Context =
+		RequireContext(Suite);
+	if (!Context.IsValid())
+	{
+		return;
+	}
+
+	if (NumFrames < 0 || !FMath::IsFinite(DeltaSeconds) || DeltaSeconds < 0.0f)
+	{
+		Context->Fail(FString::Printf(
+			TEXT("TickFrames requires non-negative NumFrames (%d) and finite non-negative DeltaSeconds (%.6f)."),
+			NumFrames,
+			DeltaSeconds));
+		return;
+	}
+
+	UWorld* World = Context->GetWorld();
+	if (World == nullptr)
+	{
+		return;
+	}
+
+	for (int32 Frame = 0; Frame < NumFrames; ++Frame)
+	{
+		World->Tick(ELevelTick::LEVELTICK_All, DeltaSeconds);
+	}
+}
+
+void FAngelscriptScriptTestSuiteBinds::WaitUntil(
+	UAngelscriptTestSuite* Suite,
+	const FName& PredicateMethodName,
+	int32 MaxFrames,
+	float DeltaSeconds,
+	const FString& Message)
+{
+	TSharedPtr<FAngelscriptScriptTestExecutionContext> Context =
+		RequireContext(Suite);
+	if (!Context.IsValid())
+	{
+		return;
+	}
+
+	if (MaxFrames <= 0 || !FMath::IsFinite(DeltaSeconds) || DeltaSeconds < 0.0f)
+	{
+		Context->Fail(FString::Printf(
+			TEXT("Assertion failed (WaitUntil). MaxFrames (%d) must be positive and DeltaSeconds (%.6f) must be finite and non-negative.%s%s"),
+			MaxFrames,
+			DeltaSeconds,
+			Message.IsEmpty() ? TEXT("") : TEXT(" "),
+			*Message));
+		return;
+	}
+
+	const UASClass* ScriptClass = Suite != nullptr ? Cast<UASClass>(Suite->GetClass()) : nullptr;
+	asITypeInfo* TypeInfo = ScriptClass != nullptr
+		? static_cast<asITypeInfo*>(ScriptClass->ScriptTypePtr)
+		: nullptr;
+	if (TypeInfo == nullptr || PredicateMethodName.IsNone())
+	{
+		Context->Fail(FString::Printf(
+			TEXT("Assertion failed (WaitUntil). Cannot resolve predicate method '%s'.%s%s"),
+			*PredicateMethodName.ToString(),
+			Message.IsEmpty() ? TEXT("") : TEXT(" "),
+			*Message));
+		return;
+	}
+
+	asIScriptFunction* Match = nullptr;
+	const FString MethodStr = PredicateMethodName.ToString();
+	const asUINT MethodCount = TypeInfo->GetMethodCount();
+	for (asUINT Index = 0; Index < MethodCount; ++Index)
+	{
+		asIScriptFunction* Candidate = TypeInfo->GetMethodByIndex(Index);
+		if (Candidate != nullptr
+			&& Candidate->GetObjectType() != nullptr
+			&& Candidate->GetParamCount() == 0
+			&& Candidate->GetReturnTypeId() == asTYPEID_BOOL
+			&& MethodStr.Equals(ANSI_TO_TCHAR(Candidate->GetName()), ESearchCase::CaseSensitive))
+		{
+			Match = Candidate;
+			break;
+		}
+	}
+
+	if (Match == nullptr)
+	{
+		Context->Fail(FString::Printf(
+			TEXT("Assertion failed (WaitUntil). Parameterless bool method '%s' was not found on '%s'.%s%s"),
+			*MethodStr,
+			*Suite->GetClass()->GetName(),
+			Message.IsEmpty() ? TEXT("") : TEXT(" "),
+			*Message));
+		return;
+	}
+
+	UWorld* World = Context->GetWorld();
+	for (int32 Frame = 0; Frame < MaxFrames; ++Frame)
+	{
+		if (World != nullptr)
+		{
+			World->Tick(ELevelTick::LEVELTICK_All, DeltaSeconds);
+		}
+
+		FAngelscriptContext ChildContext(Suite, Match->GetEngine());
+		if (ChildContext->Prepare(Match) < 0)
+		{
+			Context->Fail(FString::Printf(
+				TEXT("Assertion failed (WaitUntil). Failed to prepare predicate method '%s'.%s%s"),
+				*MethodStr,
+				Message.IsEmpty() ? TEXT("") : TEXT(" "),
+				*Message));
+			return;
+		}
+
+		ChildContext->SetObject(Suite);
+		const int ExecResult = ChildContext->Execute();
+		if (ExecResult != asEXECUTION_FINISHED)
+		{
+			const ANSICHAR* RawException = ChildContext->GetExceptionString();
+			if (FAngelscriptScriptTestRunner::IsControlledException(RawException))
+			{
+				FAngelscriptScriptTestRunner::ThrowControlledException();
+				return;
+			}
+
+			const FString ExceptionStr = RawException != nullptr
+				? ANSI_TO_TCHAR(RawException)
+				: TEXT("<no exception text>");
+			Context->Fail(FString::Printf(
+				TEXT("Assertion failed (WaitUntil). Predicate '%s' threw an exception on frame %d: %s.%s%s"),
+				*MethodStr,
+				Frame + 1,
+				*ExceptionStr,
+				Message.IsEmpty() ? TEXT("") : TEXT(" "),
+				*Message));
+			return;
+		}
+
+		if (Context->HasFailed())
+		{
+			return;
+		}
+
+		if (ChildContext->GetReturnByte() != 0)
+		{
+			return;
+		}
+	}
+
+	Context->Fail(FString::Printf(
+		TEXT("Assertion failed (WaitUntil). Timed out waiting for '%s' after %d frame(s) (dt=%.4fs).%s%s"),
+		*MethodStr,
+		MaxFrames,
+		DeltaSeconds,
+		Message.IsEmpty() ? TEXT("") : TEXT(" "),
+		*Message));
 }

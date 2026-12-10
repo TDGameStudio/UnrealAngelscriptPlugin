@@ -1,6 +1,6 @@
 /**
  * @summary Editor-hosted UAngelscriptTestSuite starter smoke suite.
- * @topic TestSuite, EditorHost
+ * @topic TestSuite, EditorTest
  */
 
 UCLASS(meta=(AngelscriptTestFlags="EditorContext;EngineFilter"))

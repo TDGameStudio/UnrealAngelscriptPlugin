@@ -14,12 +14,22 @@ struct ANGELSCRIPTTESTCODE_API FAngelscriptTestFileMeta
 	TArray<FString> Topics;
 };
 
+struct ANGELSCRIPTTESTCODE_API FAngelscriptTestExpectation
+{
+	FString Target;
+	FString ExpectedValue;
+	bool bIsProperty = false;
+	bool bExpectOk = false;
+	bool bExpectThrow = false;
+};
+
 struct ANGELSCRIPTTESTCODE_API FAngelscriptTestVersionMeta
 {
 	FString Tag;
 	TOptional<FString> Parent;
 	FString Summary;
 	TArray<FString> Topics;
+	TArray<FAngelscriptTestExpectation> Expectations;
 };
 
 struct ANGELSCRIPTTESTCODE_API FAngelscriptTestError

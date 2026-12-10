@@ -368,6 +368,216 @@ class UDxVerificationSuite : UAngelscriptTestSuite
 	CHECK(NearFailCase->Errors[0].Contains(TEXT("DxSuite:49:")));
 }
 
+TEST_CASE("AngelscriptBind.ScriptSuite.ComplexIO.ContextLogCaptureThrowsAndWaitUntil", "[ScriptSuite][ComplexIO]")
+{
+	using namespace AngelscriptBindTests::ScriptSuiteRunner;
+
+	const FString Source = TEXT(R"AS(
+struct FTableRow
+{
+	FString Name;
+	int Input = 0;
+	int Expected = 0;
+}
+
+FTableRow MakeRow(const FString& Name, int Input, int Expected)
+{
+	FTableRow Row;
+	Row.Name = Name;
+	Row.Input = Input;
+	Row.Expected = Expected;
+	return Row;
+}
+
+UCLASS()
+class AWaitUntilProbeActor : AActor
+{
+	UPROPERTY()
+	int TickCount = 0;
+
+	UFUNCTION(BlueprintOverride)
+	void Tick(float DeltaSeconds)
+	{
+		TickCount += 1;
+	}
+}
+
+class UComplexIOSelfTestSuite : UAngelscriptTestSuite
+{
+	AWaitUntilProbeActor Probe;
+	int Counter = 0;
+
+	void Helper_ThrowExpected()
+	{
+		Throw("ExpectedComplexIOFault");
+	}
+
+	void Helper_NoThrow()
+	{
+		int V = 1 + 1;
+	}
+
+	bool Pred_ProbeReachedThree()
+	{
+		if (Probe != nullptr)
+		{
+			FAngelscriptTest::TickActor(Probe, 0.016f, 1);
+		}
+		return Probe != nullptr && Probe.TickCount >= 3;
+	}
+
+	bool Pred_AlwaysFalse()
+	{
+		Counter += 1;
+		return false;
+	}
+
+	void Test_01_ContextStackAnnotatesDataDrivenFailure()
+	{
+		TArray<FTableRow> Rows;
+		Rows.Add(MakeRow("Alpha", 2, 4));
+		Rows.Add(MakeRow("Beta", 3, 999));
+
+		for (int i = 0; i < Rows.Num(); ++i)
+		{
+			PushContext("row=" + i + ":" + Rows[i].Name);
+			PushContext("field=Expected");
+			AssertEquals(Rows[i].Expected, Rows[i].Input * 2, "RowMismatch");
+			PopContext();
+			PopContext();
+		}
+	}
+
+	void Test_02_ContextStackClearedBetweenMethods()
+	{
+		AssertEquals(1, 2, "PlainFailureWithoutContext");
+	}
+
+	void Test_03_AssertThrowsPassAndContextOnFail()
+	{
+		AssertThrows(FName("Helper_ThrowExpected"), "ExpectedComplexIOFault");
+		PushContext("throws-case=MissingFault");
+		AssertThrows(FName("Helper_NoThrow"), "Anything");
+		PopContext();
+	}
+
+	void Test_04_LogCapturePass()
+	{
+		BeginLogCapture();
+		Log("SelfTest_CapturedLogToken_42");
+		AssertLogContains("SelfTest_CapturedLogToken_42");
+		EndLogCapture();
+	}
+
+	void Test_05_LogCaptureMissingFailsAndAutoDetaches()
+	{
+		BeginLogCapture();
+		Log("SelfTest_UnrelatedLog");
+		AssertLogContains("SelfTest_NeverEmittedToken", "MissingLogDiag");
+	}
+
+	void Test_06_TickFramesAndWaitUntilPass()
+	{
+		FAngelscriptTest::CreateTestWorld();
+		AActor Spawned = FAngelscriptTest::SpawnActor(AWaitUntilProbeActor::StaticClass());
+		Probe = Cast<AWaitUntilProbeActor>(Spawned);
+		AssertNotNull(Probe);
+		FAngelscriptTest::BeginPlay(Probe);
+
+		TickFrames(1, 0.016f);
+		FAngelscriptTest::TickActor(Probe, 0.016f, 1);
+		AssertEquals(1, Probe.TickCount);
+
+		WaitUntil(FName("Pred_ProbeReachedThree"), 5, 0.016f);
+		AssertEquals(3, Probe.TickCount);
+	}
+
+	void Test_07_WaitUntilTimeoutFails()
+	{
+		Counter = 0;
+		PushContext("wait-case=NeverReady");
+		WaitUntil(FName("Pred_AlwaysFalse"), 4, 0.016f, "TimeoutDiag");
+		PopContext();
+	}
+}
+)AS");
+
+	FScopedScriptDirRuntime Runner;
+	FString Error;
+	REQUIRE(Runner.StartFromInlineFiles({{TEXT("ComplexIOSelfTest.as"), Source}}, Error));
+
+	FAngelscriptScriptTestRunOptions Options;
+	Options.bRequireCommandletContext = false;
+	FAngelscriptScriptTestRunSummary Summary;
+	const bool bAllOk = RunAngelscriptScriptTests(Runner.Runtime, Options, &Summary);
+	CHECK_FALSE(bAllOk);
+	CHECK(Summary.Selected == 7);
+	CHECK(Summary.Passed == 2);
+	CHECK(Summary.Failed == 5);
+
+	auto FindCase = [&Summary](const TCHAR* MethodName) -> const FAngelscriptScriptTestCaseResult*
+	{
+		return Summary.Cases.FindByPredicate(
+			[MethodName](const FAngelscriptScriptTestCaseResult& Case)
+			{
+				return Case.MethodName == MethodName;
+			});
+	};
+
+	// 1. Data-driven failure includes nested [row=1:Beta > field=Expected] context prefix.
+	const FAngelscriptScriptTestCaseResult* ContextFail = FindCase(TEXT("Test_01_ContextStackAnnotatesDataDrivenFailure"));
+	REQUIRE(ContextFail != nullptr);
+	CHECK_FALSE(ContextFail->bPassed);
+	REQUIRE(!ContextFail->Errors.IsEmpty());
+	CHECK(ContextFail->Errors[0].Contains(TEXT("[row=1:Beta > field=Expected]")));
+	CHECK(ContextFail->Errors[0].Contains(TEXT("RowMismatch")));
+
+	// 2. Stale context from Test_01 does not leak into Test_02.
+	const FAngelscriptScriptTestCaseResult* CleanFail = FindCase(TEXT("Test_02_ContextStackClearedBetweenMethods"));
+	REQUIRE(CleanFail != nullptr);
+	CHECK_FALSE(CleanFail->bPassed);
+	REQUIRE(!CleanFail->Errors.IsEmpty());
+	CHECK_FALSE(CleanFail->Errors[0].Contains(TEXT("row=1:Beta")));
+	CHECK(CleanFail->Errors[0].Contains(TEXT("PlainFailureWithoutContext")));
+
+	// 3. AssertThrows passes on expected throw and includes PushContext on missing throw failure.
+	const FAngelscriptScriptTestCaseResult* ThrowsCase = FindCase(TEXT("Test_03_AssertThrowsPassAndContextOnFail"));
+	REQUIRE(ThrowsCase != nullptr);
+	CHECK_FALSE(ThrowsCase->bPassed);
+	REQUIRE(!ThrowsCase->Errors.IsEmpty());
+	CHECK(ThrowsCase->Errors[0].Contains(TEXT("[throws-case=MissingFault]")));
+	CHECK(ThrowsCase->Errors[0].Contains(TEXT("AssertThrows")));
+
+	// 4. Log capture passes when log matches.
+	const FAngelscriptScriptTestCaseResult* LogPass = FindCase(TEXT("Test_04_LogCapturePass"));
+	REQUIRE(LogPass != nullptr);
+	CHECK(LogPass->bPassed);
+
+	// 5. Log capture fails when substring is missing and auto-detaches without leaking GLog device.
+	const FAngelscriptScriptTestCaseResult* LogFail = FindCase(TEXT("Test_05_LogCaptureMissingFailsAndAutoDetaches"));
+	REQUIRE(LogFail != nullptr);
+	CHECK_FALSE(LogFail->bPassed);
+	REQUIRE(!LogFail->Errors.IsEmpty());
+	CHECK(LogFail->Errors[0].Contains(TEXT("AssertLogContains")));
+	CHECK(LogFail->Errors[0].Contains(TEXT("SelfTest_NeverEmittedToken")));
+	CHECK(LogFail->Errors[0].Contains(TEXT("MissingLogDiag")));
+
+	// 6. TickFrames + WaitUntil pass within frame budget.
+	const FAngelscriptScriptTestCaseResult* WaitPass = FindCase(TEXT("Test_06_TickFramesAndWaitUntilPass"));
+	REQUIRE(WaitPass != nullptr);
+	CHECK(WaitPass->bPassed);
+
+	// 7. WaitUntil fails on timeout with context prefix and frame diagnostic.
+	const FAngelscriptScriptTestCaseResult* WaitFail = FindCase(TEXT("Test_07_WaitUntilTimeoutFails"));
+	REQUIRE(WaitFail != nullptr);
+	CHECK_FALSE(WaitFail->bPassed);
+	REQUIRE(!WaitFail->Errors.IsEmpty());
+	CHECK(WaitFail->Errors[0].Contains(TEXT("[wait-case=NeverReady]")));
+	CHECK(WaitFail->Errors[0].Contains(TEXT("WaitUntil")));
+	CHECK(WaitFail->Errors[0].Contains(TEXT("4 frame(s)")));
+	CHECK(WaitFail->Errors[0].Contains(TEXT("TimeoutDiag")));
+}
+
 TEST_CASE("AngelscriptBind.ScriptSuite.CLI.RunDirectory", "[ScriptSuite][CLI]")
 {
 	using namespace AngelscriptBindTests::ScriptSuiteRunner;

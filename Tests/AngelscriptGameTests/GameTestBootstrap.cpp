@@ -14,6 +14,7 @@
 #include "Misc/Paths.h"
 #include "RuntimeReloadNativeInterfaceTestTypes.h"
 #include "AngelscriptContainerTestLibrary.h"
+#include "AngelscriptInteropRoundTripLibrary.h"
 #include "RuntimeUhtCoverageTestTypes.h"
 
 extern CORE_API const TCHAR* GForeignEngineDir;
@@ -86,6 +87,12 @@ GROUP_BEFORE_GLOBAL(Catch::DefaultGroup)
 	UAngelscriptUhtCoverageTestObject::StaticClass();
 	UAngelscriptUhtCoverageTestLibrary::StaticClass();
 	UAngelscriptContainerTestLibrary::StaticClass();
+	UAngelscriptInteropDelegateHost::StaticClass();
+	UAngelscriptInteropProbeInterface::StaticClass();
+	UAngelscriptInteropProbeBase::StaticClass();
+	UAngelscriptInteropRoundTripLibrary::StaticClass();
+	FAngelscriptInteropSubPayload::StaticStruct();
+	FAngelscriptInteropPayload::StaticStruct();
 	// Keep isolated low-level unit tests independent of cross-run disk cache unless a test explicitly opts in.
 	GetMutableDefault<UAngelscriptSettings>()->bEnableModuleCache = false;
 	// Headless GameTests host runs UAngelscriptTestSuite synchronously without injecting into UE Automation.

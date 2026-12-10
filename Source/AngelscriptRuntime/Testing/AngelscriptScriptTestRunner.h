@@ -16,6 +16,7 @@ class UGameInstance;
 class UWorld;
 class ALatentAutomationCommandClientExecutor;
 class FAngelscriptScriptTestExecutionContext;
+class FAngelscriptScriptTestLogCaptureDevice;
 
 /**
  * Marks a synchronous call into script-owned test code. Hot reload observes
@@ -137,6 +138,17 @@ public:
 	void Finish();
 
 	void Fail(const FString& Message, bool bThrowControlledException = true);
+	void PushContext(const FString& Label);
+	void PopContext();
+	int32 GetContextDepth() const;
+	void TrimContextToDepth(int32 TargetDepth);
+	void ClearContext();
+	void BeginLogCapture();
+	void EndLogCapture();
+	bool IsLogCaptureInitialized() const;
+	bool HasCapturedLogContaining(
+		const FString& Substring,
+		int32* OutCapturedCount = nullptr) const;
 	void ExpectError(
 		const FString& Pattern,
 		EAutomationExpectedErrorFlags::MatchType MatchType,
@@ -223,6 +235,8 @@ private:
 	TArray<TStrongObjectPtr<UObject>> TrackedObjects;
 	TArray<TWeakObjectPtr<AActor>> TrackedActors;
 	TArray<TWeakObjectPtr<UActorComponent>> TrackedComponents;
+	TArray<FString> ContextStack;
+	TUniquePtr<FAngelscriptScriptTestLogCaptureDevice> LogCaptureDevice;
 };
 
 class ANGELSCRIPTRUNTIME_API FAngelscriptScriptTestRunner
@@ -262,6 +276,7 @@ public:
 	static bool ReportActiveLifecycleMisuse(const FString& Message);
 	static void ReportActiveContextMisuse(const FString& Message);
 	static bool IsControlledException(const ANSICHAR* Exception);
+	static void ThrowControlledException();
 	static bool IsExecutingScriptCallback();
 	static bool ShouldSuppressScriptExceptionLogging();
 

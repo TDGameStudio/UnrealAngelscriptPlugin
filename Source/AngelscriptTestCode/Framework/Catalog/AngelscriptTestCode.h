@@ -43,6 +43,10 @@ public:
 	FAngelscriptTestStatus QueryCases(
 		const FAngelscriptTestCaseQuery& Query,
 		TArray<FAngelscriptTestSourceCase>& OutCases) const;
+	FAngelscriptTestStatus QueryCasesByExpression(
+		FStringView Expression,
+		TArray<FAngelscriptTestSourceCase>& OutCases,
+		FStringView FileTagPrefix = FStringView()) const;
 	FAngelscriptTestStatus GetReloadChain(
 		FStringView FileTag,
 		FStringView LeafVersionTag,

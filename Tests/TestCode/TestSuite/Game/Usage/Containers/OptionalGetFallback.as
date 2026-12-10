@@ -1,6 +1,6 @@
 /**
  * @summary TOptional.Get returns the value when set and the fallback when unset.
- * @topic TestSuite, GameHost
+ * @topic TestSuite, GameTest
  */
 
 UCLASS(meta=(AngelscriptTestFlags="EditorContext;EngineFilter"))

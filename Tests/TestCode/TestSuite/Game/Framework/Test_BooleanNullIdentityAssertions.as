@@ -1,6 +1,6 @@
 /**
  * @summary Boolean, null, and object identity assertions in UAngelscriptTestSuite.
- * @topic TestSuite, GameHost
+ * @topic TestSuite, GameTest
  */
 
 UCLASS()

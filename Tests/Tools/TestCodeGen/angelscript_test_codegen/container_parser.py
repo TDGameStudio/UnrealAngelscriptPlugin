@@ -5,7 +5,14 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 
 from .annotation_parser import parse_annotations
-from .model import CodegenDiagnostic, CodegenError, ParsedFile, ParsedVersion, SourceInput
+from .model import (
+    CodegenDiagnostic,
+    CodegenError,
+    ParsedExpectation,
+    ParsedFile,
+    ParsedVersion,
+    SourceInput,
+)
 from .text_normalization import first_invalid_utf8_offset, normalize_container, utf8_bom_length
 from .validation import is_nonempty_text, is_valid_version_tag, validate_topology
 
@@ -25,6 +32,7 @@ class _Header:
     parent: str | None = None
     summary: str = ""
     topics: list[str] = field(default_factory=list)
+    expectations: list[str] = field(default_factory=list)
     saw_version: bool = False
     saw_begin: bool = False
     saw_parent: bool = False
@@ -220,6 +228,8 @@ def _parse_header(
                     header.topics.append(part.strip())
             else:
                 header.topics.append(value)
+        elif directive == "expect":
+            header.expectations.append(value)
         else:
             errors.append(
                 _make_error(
@@ -323,6 +333,16 @@ def parse_source_file(source: SourceInput) -> ParsedFile:
             _make_error(
                 "FileBeginForbidden",
                 "The file header cannot declare @begin.",
+                source_path,
+                1,
+                raw_offsets[0],
+            )
+        )
+    if file_header.expectations:
+        errors.append(
+            _make_error(
+                "FileExpectForbidden",
+                "The file header cannot declare @expect.",
                 source_path,
                 1,
                 raw_offsets[0],
@@ -463,6 +483,45 @@ def parse_source_file(source: SourceInput) -> ParsedFile:
                 raw_offsets[min(index, max_offset_index)]
                 for index in range(body_begin, body_end + 1)
             )
+        parsed_expectations: list[ParsedExpectation] = []
+        for raw_expect in version_header.expectations:
+            if "=" not in raw_expect:
+                errors.append(
+                    _make_error(
+                        "InvalidExpectation",
+                        "@expect must use the form '<Target> = <Value>'.",
+                        source_path,
+                        header_line.number,
+                        raw_offsets[header_line.start],
+                        version_tag,
+                    )
+                )
+                continue
+            target_part, value_part = raw_expect.split("=", 1)
+            target_part = target_part.strip()
+            value_part = value_part.strip()
+            if not is_nonempty_text(target_part) or not is_nonempty_text(value_part):
+                errors.append(
+                    _make_error(
+                        "InvalidExpectation",
+                        "@expect target and value must both be non-empty.",
+                        source_path,
+                        header_line.number,
+                        raw_offsets[header_line.start],
+                        version_tag,
+                    )
+                )
+                continue
+            parsed_expectations.append(
+                ParsedExpectation(
+                    target=target_part,
+                    expected_value=value_part,
+                    is_property=("." in target_part),
+                    expect_ok=(value_part == "ok"),
+                    expect_throw=(value_part == "throw"),
+                )
+            )
+
         version = ParsedVersion(
             tag=version_header.version,
             parent=version_header.parent,
@@ -472,6 +531,7 @@ def parse_source_file(source: SourceInput) -> ParsedFile:
             authored_body_line=body_line,
             authored_body_offset=raw_offsets[min(body_begin, len(raw_offsets) - 1)],
             authored_offsets=authored_offsets,
+            expectations=tuple(parsed_expectations),
         )
         try:
             version = parse_annotations(version)

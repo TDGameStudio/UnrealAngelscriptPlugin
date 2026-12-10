@@ -1,6 +1,6 @@
 /**
  * @summary TOptional Set, IsSet, GetValue, and Reset as Suite usage.
- * @topic TestSuite, GameHost
+ * @topic TestSuite, GameTest
  */
 
 UCLASS(meta=(AngelscriptTestFlags="EditorContext;EngineFilter"))
